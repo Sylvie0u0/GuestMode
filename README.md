@@ -18,7 +18,7 @@
 
 ## 跑起来
 
-要 Python 3.10 以上。
+要 Python 3.9 以上。
 
 ```bash
 git clone https://github.com/Sylvie0u0/GuestMode.git

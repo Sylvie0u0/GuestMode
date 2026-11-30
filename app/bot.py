@@ -3,6 +3,8 @@
 接进你自己的项目时，把 reply() 换成你调模型的地方；
 要点只有一个：note 不是 None 的时候，把它加进 system prompt。
 """
+from __future__ import annotations
+
 import random
 
 from . import guest

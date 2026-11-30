@@ -3,6 +3,8 @@
 外人模式里专门给 AI 恋人用的部分，在这里都能单独关掉；
 关掉以后，整站锁 + 外人模式也能给不是聊天的网站用。
 """
+from __future__ import annotations
+
 import os
 from pathlib import Path
 

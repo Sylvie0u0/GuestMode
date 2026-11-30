@@ -2,6 +2,8 @@
 
 启动：uvicorn app.main:app --port 8000
 """
+from __future__ import annotations
+
 import asyncio
 import json
 from contextlib import asynccontextmanager

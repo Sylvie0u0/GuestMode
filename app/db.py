@@ -3,6 +3,8 @@
 换成你自己的存储也行：lock.py 和 guest.py 只用到 get_kv / set_kv / del_kv，
 外加一张 `lock_devices` 表。
 """
+from __future__ import annotations
+
 import json
 import sqlite3
 import threading

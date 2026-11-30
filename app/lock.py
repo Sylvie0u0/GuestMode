@@ -13,6 +13,8 @@
 这是防"别人拿起你的手机随手翻"的隐私屏，不能代替"服务器不暴露在公网"（比如只在 Tailscale 里）。
 4–6 位数字，如果有人拷走了你的数据库，离线很快就能试出来。
 """
+from __future__ import annotations
+
 import hashlib
 import secrets
 import time
