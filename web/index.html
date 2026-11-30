@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>整站锁 + 外人模式 · 演示</title>
+<script>
+/* 第一帧之前就按外人模式藏好（这里只管"看起来"，真正的拦截在服务器） */
+(function () {
+  try {
+    var d = document.documentElement;
+    if (localStorage.getItem("cgm-guest") === "1") d.dataset.guest = "1";
+    d.dataset.theme = localStorage.getItem("cgm-theme") || "light";
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="top">
+  <button class="icon normal-only" id="mem-btn" type="button" aria-label="他的记忆">🧠</button>
+  <div class="who">
+    <b>他</b>
+    <span id="status">在线</span>
+  </div>
+  <button class="icon" id="set-btn" type="button" aria-label="设置">⚙︎</button>
+</header>
+
+<main id="chat"></main>
+
+<form class="composer" id="composer" autocomplete="off">
+  <input id="text" placeholder="发消息" maxlength="2000">
+  <button type="submit" aria-label="发送">↑</button>
+</form>
+
+<!-- 设置 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box">
+    <div class="sheet-head"><b>设置</b><button class="icon" type="button" id="sheet-close" aria-label="关掉">✕</button></div>
+
+    <section class="card">
+      <h3>外观</h3>
+      <div class="chips" id="theme-chips">
+        <button type="button" data-v="light">浅色</button>
+        <button type="button" data-v="dark">深色</button>
+      </div>
+    </section>
+
+    <section class="card guest-only">
+      <h3>外人模式</h3>
+      <p class="small">现在是外人模式。出来要输正常的 passcode。</p>
+      <button class="btn wide" type="button" id="guest-exit">退出外人模式</button>
+    </section>
+
+    <section class="card normal-only">
+      <h3>整站锁</h3>
+      <p class="small" id="lock-state"></p>
+      <div id="lock-on">
+        <label class="check"><input type="checkbox" id="lock-every">每次打开都要输 passcode（这台设备）</label>
+        <p class="small">开着的话，打开页面或离开 10 分钟回来都弹数字键盘：输正常的进正常模式，输外人的进外人模式。</p>
+        <p class="small">记住这台设备多久</p>
+        <div class="chips" id="lock-days"></div>
+      </div>
+      <button class="btn wide" type="button" id="lock-setbtn">设一个 passcode</button>
+      <div id="lock-on2">
+        <button class="btn ghost wide" type="button" id="lock-logout">让其他设备都重新输一次</button>
+        <button class="btn ghost wide danger" type="button" id="lock-off">关掉整站锁</button>
+      </div>
+    </section>
+
+    <section class="card normal-only" id="guest-card">
+      <h3>外人模式</h3>
+      <p class="small">当着别人的面发消息、给人看：只显示今天的聊天，括号动作、💭 都藏起来，不显示模型；看不到他的记忆和设置。他照常说话，但真的会晚一点回。出来要输正常的 passcode。</p>
+      <p class="small" id="guest-state"></p>
+      <button class="btn wide" type="button" id="guest-enter">现在进入外人模式</button>
+      <button class="btn ghost wide" type="button" id="guest-code">设外人 passcode</button>
+      <button class="btn ghost wide danger" type="button" id="guest-code-off" hidden>不要外人 passcode 了</button>
+      <h4>他在忙的时间</h4>
+      <p class="small">外人模式里，这段时间发的消息他等忙完才回（最多 30 分钟）；别的时候 1–5 分钟。</p>
+      <div id="busy-rows"></div>
+      <button class="btn ghost wide" type="button" id="busy-add">＋ 加一段</button>
+    </section>
+  </div>
+</div>
+
+<!-- 他的记忆（演示：外人模式里这个接口会 403） -->
+<div class="sheet" id="mem" hidden>
+  <div class="sheet-box">
+    <div class="sheet-head"><b>他的记忆</b><button class="icon" type="button" id="mem-close" aria-label="关掉">✕</button></div>
+    <ul id="mem-list"></ul>
+  </div>
+</div>
+
+<!-- 锁屏数字键盘 -->
+<div class="site-lock" id="site-lock" hidden>
+  <div class="sl-box">
+    <div class="sl-title" id="sl-title">输入 passcode</div>
+    <div class="sl-sub" id="sl-sub"></div>
+    <div class="sl-dots" id="sl-dots"></div>
+    <div class="sl-pad" id="sl-pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="cancel" class="sl-fn" id="sl-cancel">取消</button><button data-k="0">0</button><button data-k="del" class="sl-fn sl-del" aria-label="删除"><svg viewBox="0 0 32 24" width="34" height="26"><path d="M10 3h18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10L2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14.5 8.5l7 7M21.5 8.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <button class="sl-ok" id="sl-ok" type="button" hidden>好了</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
